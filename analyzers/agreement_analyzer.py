@@ -15,9 +15,20 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-from ..config import GenerationConfig
-from ..utils import load_json, save_json
-from ..generators.generator_synthetic import Generator as SyntheticGenerator
+# Import handling for both direct execution and module import
+import sys
+import os
+if __name__ == "__main__" or "analyzers" not in __name__:
+    # Direct execution - use absolute imports
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from config import GenerationConfig
+    from utils import load_json, save_json
+    from generators.generator_synthetic import Generator as SyntheticGenerator
+else:
+    # Module import - use relative imports
+    from ..config import GenerationConfig
+    from ..utils import load_json, save_json
+    from ..generators.generator_synthetic import Generator as SyntheticGenerator
 
 
 class AgreementAnalyzer:

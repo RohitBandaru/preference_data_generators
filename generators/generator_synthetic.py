@@ -214,3 +214,19 @@ class Generator:
         filepath = os.path.join(self.config.synthetic_dir, filename)
         save_json(dataset, filepath)
         return filepath
+
+    def generate_preference(self, response_0: str, response_1: str) -> int:
+        """Generate a single preference comparison between two responses."""
+        from prompts import get_preference_evaluation_prompt, PREFERENCE_GENERATION_SYSTEM
+        
+        # Use the batch method for a single comparison
+        preferences = self.client.batch_preferences_sync(
+            [(response_0, response_1)],
+            PREFERENCE_GENERATION_SYSTEM,
+            get_preference_evaluation_prompt,
+            temperature=self.config.preference_temperature,
+            max_tokens=10,
+            model=self.config.model
+        )
+        
+        return preferences[0] if preferences else 0
