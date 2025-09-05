@@ -111,9 +111,9 @@ class Generator:
         
         # Set up intermediate file
         if intermediate_filepath is None:
-            os.makedirs(self.config.output_dir, exist_ok=True)
+            os.makedirs(self.config.intermediate_dir, exist_ok=True)
             filename = generate_filename("intermediate", n_examples)
-            intermediate_filepath = os.path.join(self.config.output_dir, filename)
+            intermediate_filepath = os.path.join(self.config.intermediate_dir, filename)
         
         # Load existing or create new dataset
         if os.path.exists(intermediate_filepath):
@@ -198,14 +198,14 @@ class Generator:
         dataset = self.generate_dataset(n_examples)
         
         # Save final clean dataset
-        os.makedirs(self.config.output_dir, exist_ok=True)
+        os.makedirs(self.config.synthetic_dir, exist_ok=True)
         if filename is None:
             filename = generate_filename("synthetic_dataset", len(dataset))
         
         if not filename.endswith('.json'):
             filename += '.json'
         
-        filepath = os.path.join(self.config.output_dir, filename)
+        filepath = os.path.join(self.config.synthetic_dir, filename)
         save_json(dataset, filepath)
         
         print(f"Final dataset saved to: {filepath}")
@@ -213,9 +213,9 @@ class Generator:
 
     def save_dataset_to_json(self, dataset: List[Dict[str, Any]], filename: str) -> str:
         """Backward-compatible wrapper to save a dataset to a JSON file."""
-        os.makedirs(self.config.output_dir, exist_ok=True)
+        os.makedirs(self.config.synthetic_dir, exist_ok=True)
         if not filename.endswith('.json'):
             filename += '.json'
-        filepath = os.path.join(self.config.output_dir, filename)
+        filepath = os.path.join(self.config.synthetic_dir, filename)
         save_json(dataset, filepath)
         return filepath

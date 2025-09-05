@@ -222,14 +222,14 @@ class Generator:
         dataset = self.generate_dataset(n_examples)
         
         # Save dataset
-        os.makedirs(self.config.output_dir, exist_ok=True)
+        os.makedirs(self.config.real_dir, exist_ok=True)
         if filename is None:
             filename = generate_filename(f"real_data_{self.dataset_name}", len(dataset))
         
         if not filename.endswith('.json'):
             filename += '.json'
         
-        filepath = os.path.join(self.config.output_dir, filename)
+        filepath = os.path.join(self.config.real_dir, filename)
         save_json(dataset, filepath)
         
         print(f"Real dataset saved to: {filepath}")
@@ -237,10 +237,10 @@ class Generator:
 
     def save_dataset_to_json(self, dataset: List[Dict[str, Any]], filename: str) -> str:
         """Backward-compatible wrapper to save a dataset to a JSON file."""
-        os.makedirs(self.config.output_dir, exist_ok=True)
+        os.makedirs(self.config.real_dir, exist_ok=True)
         if not filename.endswith('.json'):
             filename += '.json'
-        filepath = os.path.join(self.config.output_dir, filename)
+        filepath = os.path.join(self.config.real_dir, filename)
         save_json(dataset, filepath)
         return filepath
 
