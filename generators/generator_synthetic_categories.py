@@ -5,10 +5,10 @@ categories to diversify prompts.
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 
-from generator_synthetic import Generator
-from config import GenerationConfig
-from prompts import CHAT_PROMPT_GENERATION_SYSTEM
-from utils import clean_text_lines, save_json
+from .generator_synthetic import Generator
+from ..config import GenerationConfig
+from ..prompts import CHAT_PROMPT_GENERATION_SYSTEM
+from ..utils import clean_text_lines, save_json
 
 
 class GeneratorSyntheticCategories(Generator):

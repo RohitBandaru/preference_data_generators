@@ -8,9 +8,9 @@ import os
 import random
 from datetime import datetime
 
-from generator_synthetic import Generator
-from config import GenerationConfig
-from utils import load_json, save_json
+from .generator_synthetic import Generator
+from ..config import GenerationConfig
+from ..utils import load_json, save_json
 
 
 class GeneratorSyntheticSeeded(Generator):

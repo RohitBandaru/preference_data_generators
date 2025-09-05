@@ -10,8 +10,8 @@ from datetime import datetime
 import os
 from tqdm import tqdm
 
-from config import GenerationConfig
-from utils import save_json, generate_filename, load_json
+from ..config import GenerationConfig
+from ..utils import save_json, generate_filename, load_json
 
 
 class DatasetConfig:

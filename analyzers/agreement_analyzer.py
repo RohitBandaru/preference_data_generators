@@ -15,9 +15,9 @@ from dotenv import load_dotenv
 # Load environment variables
 load_dotenv()
 
-from config import GenerationConfig
-from utils import load_json, save_json
-from generator_synthetic import Generator as SyntheticGenerator
+from ..config import GenerationConfig
+from ..utils import load_json, save_json
+from ..generators.generator_synthetic import Generator as SyntheticGenerator
 
 
 class AgreementAnalyzer:
