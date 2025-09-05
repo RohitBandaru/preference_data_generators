@@ -75,38 +75,43 @@ class GeneratorSyntheticSeeded(Generator):
         if additional_needed <= 0 or not seeds:
             return augmented
         if self.rewrite_prompts:
-            for j in range(additional_needed):
-                seed = seeds[j % len(seeds)]
-                rewritten = self._rewrite_prompt_with_openai(seed)
-                augmented.append(rewritten)
-
+            # Batch rewrite prompts for better performance
+            seeds_to_rewrite = [seeds[j % len(seeds)] for j in range(additional_needed)]
+            augmented = self._batch_rewrite_prompts(seeds_to_rewrite)
             return augmented
         return augmented
 
-    def _rewrite_prompt_with_openai(self, seed: str) -> str:
-        """Rewrite a seed prompt using OpenAI Chat API to paraphrase while preserving meaning."""
-        if not seed:
-            raise ValueError("Seed is empty")
-        # Randomly pick a system prompt to vary rewriting style
+
+    def _batch_rewrite_prompts(self, seeds: List[str]) -> List[str]:
+        """Batch rewrite multiple seed prompts using OpenAI for better performance."""
+        if not seeds:
+            return []
+        
+        # Create messages for all rewriting tasks
         system_prompts = [
             "You are a paraphrasing assistant. Rewrite the given prompt to be semantically equivalent but phrased differently. Keep it concise and natural.",
             "You are a copy editor paraphraser. Paraphrase the following prompt with similar meaning but different wording.",
             "You're an AI paraphraser; restate the prompt with the same meaning but different phrasing, concise.",
             "You are a helpful paraphrasing assistant; rephrase the prompt succinctly with natural language."
         ]
-        system_prompt = random.choice(system_prompts)
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"Paraphrase: {seed}"}
-        ]
-        response = self.client.chat.completions.create(
+        
+        all_messages = []
+        for seed in seeds:
+            system_prompt = random.choice(system_prompts)
+            messages = [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"Paraphrase: {seed}"}
+            ]
+            all_messages.append(messages)
+        
+        # Use batched completion
+        return self.client.batch_completions(
+            all_messages,
+            desc="Rewriting seed prompts",
             model=self.config.model,
-            messages=messages,
             temperature=0.2,
             max_tokens=self.config.max_tokens
         )
-        return response.choices[0].message.content.strip()
-
 
     def _initialize_dataset(self, n_examples: int, filepath: str) -> List[Dict[str, Any]]:
         """Initialize dataset with seeded prompts where available, augmenting prompts if needed."""

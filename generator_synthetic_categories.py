@@ -44,42 +44,47 @@ class GeneratorSyntheticCategories(Generator):
         save_json(dataset, filepath)
         return dataset
 
-    def _generate_prompts_for_category(self, category: str, batch_size: int) -> List[str]:
-        prompts: List[str] = []
-        messages = [
-            {"role": "system", "content": CHAT_PROMPT_GENERATION_SYSTEM},
-            {
-                "role": "user",
-                "content": f"Generate {batch_size} prompts for category '{category}', one per line."
-            }
-        ]
-
-        # Reuse the existing client to generate prompts for a specific category
-        response = self.client.chat.completions.create(
-            model=self.config.model,
-            messages=messages,
-            temperature=self.config.temperature,
-            max_tokens=self.config.max_tokens
-        )
-
-        response_text = response.choices[0].message.content.strip()
-        prompts = clean_text_lines(response_text)
-        return prompts[:batch_size]
 
     def generate_chat_prompts(self, n_prompts: int) -> List[str]:
         # If no categories provided, fallback to base implementation
         if not self.categories:
             return super().generate_chat_prompts(n_prompts)
 
-        prompts: List[str] = []
         # Distribute prompts across categories as evenly as possible
         per_cat = max(1, n_prompts // len(self.categories))
         extra = max(0, n_prompts - per_cat * len(self.categories))
 
+        # Prepare all messages for batch processing
+        all_messages = []
+        batch_sizes = []
+        
         for idx, category in enumerate(self.categories):
             batch_size = per_cat + (1 if idx < extra else 0)
-            prompts_for_cat = self._generate_prompts_for_category(category, batch_size)
-            prompts.extend(prompts_for_cat)
+            batch_sizes.append(batch_size)
+            messages = [
+                {"role": "system", "content": CHAT_PROMPT_GENERATION_SYSTEM},
+                {
+                    "role": "user",
+                    "content": f"Generate {batch_size} prompts for category '{category}', one per line."
+                }
+            ]
+            all_messages.append(messages)
+        
+        # Execute all category prompt generations in batch
+        all_responses = self.client.batch_completions(
+            all_messages,
+            desc="Generating category prompts",
+            model=self.config.model,
+            temperature=self.config.temperature,
+            max_tokens=self.config.max_tokens
+        )
+        
+        # Process responses and collect prompts
+        prompts: List[str] = []
+        for i, response in enumerate(all_responses):
+            response_prompts = clean_text_lines(response)
+            batch_size = batch_sizes[i]
+            prompts.extend(response_prompts[:batch_size])
             if len(prompts) >= n_prompts:
                 break
 
